@@ -25,10 +25,15 @@ public class ACID {
 			Connection.setAutoCommit(false);
 		Display1.display1(Connection);
 			transaction();
-			Connection.commit();
-			System.out.println("Transaction succesfully completed ");
+		
+			
 			Display1.display1(Connection);
-		  }  
+			
+			
+			
+		  } 
+          
+          
           catch (ClassNotFoundException | SQLException e) {
 			
 			e.printStackTrace();
@@ -45,13 +50,32 @@ public class ACID {
 		int amount = sc.nextInt();
 		   
 		
-		updateBalance(sender,-amount);
-		updateBalance(receiver,amount);
-	
+		int x=updateBalance(sender,-amount);
+		int y=updateBalance(receiver,amount);
+		
+		if(isConfirm(x,y))
+		{
+			System.out.println("transaction is successfully completed ");
+			Connection.commit();
+		}
+		else
+		{
+			Connection.rollback();
+			System.out.println("transaction is unsuccessfully");
+		}
+		
 		
 	}
 	   
-	   public static void updateBalance(String user,int amount)throws SQLException
+	   public static boolean isConfirm(int x,int y)
+	   {
+		System.out.println("do you want to continue the transaction ?(yes : no)");
+		String choice=sc.next();
+		return choice.equalsIgnoreCase("yes");
+		   
+	   }
+	    
+	   public static int updateBalance(String user,int amount)throws SQLException
 	   {
 		   PreparedStatement pstmt = Connection.prepareStatement(UPDATE_USER);
 			
@@ -59,10 +83,8 @@ public class ACID {
 			
 			pstmt.setString(2, user);
 			int res=pstmt.executeUpdate();
-			if(res==0)
-			{
-				throw new SQLException("User not found: "+ user);
-			}
+			return res;
+			
 			 
 	   }
 	   
