@@ -1,0 +1,70 @@
+package COM.TAP;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+
+import java.sql.SQLException;
+import java.util.Scanner;
+
+public class ACID {
+
+	private static final String URL = "jdbc:mysql://localhost:3306/jdbc-jul";
+	private static final String USERNAME = "root";
+	private static final String PASSWORD = "shabber";
+	private static Scanner sc=new Scanner(System.in);
+	private static Connection Connection;
+	private static final String UPDATE_USER="UPDATE employee SET salary=salary + ? WHERE name = ?";
+	
+  
+	public static void main(String[] args) 
+	{
+          try {
+			Class.forName("com.mysql.cj.jdbc.Driver");
+			Connection= DriverManager.getConnection(URL, USERNAME, PASSWORD);
+			Connection.setAutoCommit(false);
+		Display1.display1(Connection);
+			transaction();
+			Connection.commit();
+			System.out.println("Transaction succesfully completed ");
+			Display1.display1(Connection);
+		  }  
+          catch (ClassNotFoundException | SQLException e) {
+			
+			e.printStackTrace();
+		  }
+	}
+
+	   public  static void transaction() throws SQLException 
+	{
+		System.out.println("Enter The Sender : ");
+		String sender = sc.next();
+		System.out.println("Enter The Receiver : ");
+		String receiver = sc.next();
+		System.out.println("Enter The Amount : ");
+		int amount = sc.nextInt();
+		   
+		
+		updateBalance(sender,-amount);
+		updateBalance(receiver,amount);
+	
+		
+	}
+	   
+	   public static void updateBalance(String user,int amount)throws SQLException
+	   {
+		   PreparedStatement pstmt = Connection.prepareStatement(UPDATE_USER);
+			
+			pstmt.setInt(1,amount);
+			
+			pstmt.setString(2, user);
+			int res=pstmt.executeUpdate();
+			if(res==0)
+			{
+				throw new SQLException("User not found: "+ user);
+			}
+			 
+	   }
+	   
+	  
+}
